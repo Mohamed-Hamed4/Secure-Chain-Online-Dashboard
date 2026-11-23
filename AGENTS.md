@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+Keep dashboard telemetry and alert payload types, demo fixtures, and normalization in a browser-safe shared module so future receiver integrations can reuse them.
