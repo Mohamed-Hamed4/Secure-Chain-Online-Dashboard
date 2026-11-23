@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import {
+  Area,
   CartesianGrid,
   Line,
   LineChart,
@@ -241,7 +242,7 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-panel-border bg-panel">
+      <header className="soc-panel border-b border-panel-border">
         <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-3">
             <div className="grid size-10 shrink-0 place-items-center rounded-sm border border-positive/30 bg-positive/10 text-positive">
@@ -281,7 +282,12 @@ function Dashboard() {
                 <Activity className="size-3.5" aria-hidden="true" /> Simulated
               </Button>
             </div>
-            <Button variant="outline" size="sm" onClick={simulateRogueAlert}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rogue-trigger border-warning/45 bg-warning/5 hover:bg-warning/10"
+              onClick={simulateRogueAlert}
+            >
               <Zap className="size-3.5 text-warning" aria-hidden="true" />
               <span>Simulate rogue alert</span>
             </Button>
@@ -304,7 +310,7 @@ function Dashboard() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-2">
               <Circle
-                className={`size-2 fill-current ${streamMode === "simulated" ? "text-positive" : "text-warning"}`}
+                className={`status-beacon size-2 fill-current ${streamMode === "simulated" ? "text-positive" : "text-warning"}`}
                 aria-hidden="true"
               />
               {streamMode === "simulated" ? "DEMO STREAM ACTIVE" : "AWAITING LIVE RECEIVER"}
@@ -368,7 +374,7 @@ function Dashboard() {
         <div className="mt-4 grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="grid min-w-0 gap-4">
             <section
-              className="overflow-hidden rounded-sm border border-panel-border bg-panel"
+              className="soc-panel overflow-hidden rounded-sm border border-panel-border"
               aria-labelledby="trend-heading"
             >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-panel-border px-4 py-4 sm:px-5">
@@ -383,8 +389,10 @@ function Dashboard() {
                     Factory network · last 12 minutes
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-sm border border-positive/25 bg-positive/10 px-2 py-1 font-mono text-[10px] uppercase text-positive">
-                  <span className="size-1.5 rounded-full bg-positive" />{" "}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-sm border border-positive/25 bg-positive/10 px-2 py-1 font-mono text-[10px] uppercase text-positive ${streamMode === "simulated" ? "status-pulse-positive" : ""}`}
+                >
+                  <span className={`size-1.5 rounded-full bg-positive ${streamMode === "simulated" ? "status-beacon" : ""}`} />{" "}
                   {streamMode === "simulated" ? "Updating" : "Snapshot"}
                 </span>
               </div>
@@ -402,6 +410,20 @@ function Dashboard() {
                       strokeDasharray="3 5"
                       vertical={false}
                     />
+                    <defs>
+                      <linearGradient id="temperature-fill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--positive)" stopOpacity={0.16} />
+                        <stop offset="100%" stopColor="var(--positive)" stopOpacity={0.01} />
+                      </linearGradient>
+                      <linearGradient id="pressure-fill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--warning)" stopOpacity={0.13} />
+                        <stop offset="100%" stopColor="var(--warning)" stopOpacity={0.01} />
+                      </linearGradient>
+                      <linearGradient id="anomaly-fill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--critical)" stopOpacity={0.14} />
+                        <stop offset="100%" stopColor="var(--critical)" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
                     <XAxis
                       dataKey="time"
                       axisLine={false}
@@ -432,18 +454,53 @@ function Dashboard() {
                         active && payload?.length ? (
                           <div className="soc-tooltip">
                             <p className="mb-2 font-mono text-muted-foreground">{label}</p>
-                            {payload.map((entry) => (
-                              <div
-                                className="flex justify-between gap-4 py-0.5"
-                                key={String(entry.dataKey)}
-                              >
-                                <span className="text-muted-foreground">{entry.name}</span>
-                                <span className="font-mono tabular-nums">{entry.value}</span>
-                              </div>
-                            ))}
+                            {payload.map((entry) => {
+                              const unit =
+                                entry.dataKey === "pressure"
+                                  ? " PSI"
+                                  : entry.dataKey === "anomaly"
+                                    ? " index"
+                                    : " °C";
+                              return (
+                                <div
+                                  className="flex justify-between gap-4 py-0.5"
+                                  key={String(entry.dataKey)}
+                                >
+                                  <span className="text-muted-foreground">{entry.name}</span>
+                                  <span className="font-mono tabular-nums">
+                                    {entry.value}
+                                    {unit}
+                                  </span>
+                                </div>
+                              );
+                            })}
                           </div>
                         ) : null
                       }
+                    />
+                    <Area
+                      yAxisId="metric"
+                      type="monotone"
+                      dataKey="temperature"
+                      fill="url(#temperature-fill)"
+                      stroke="none"
+                      isAnimationActive={false}
+                    />
+                    <Area
+                      yAxisId="pressure"
+                      type="monotone"
+                      dataKey="pressure"
+                      fill="url(#pressure-fill)"
+                      stroke="none"
+                      isAnimationActive={false}
+                    />
+                    <Area
+                      yAxisId="metric"
+                      type="monotone"
+                      dataKey="anomaly"
+                      fill="url(#anomaly-fill)"
+                      stroke="none"
+                      isAnimationActive={false}
                     />
                     <Line
                       yAxisId="metric"
@@ -485,7 +542,7 @@ function Dashboard() {
             </section>
 
             <section
-              className="overflow-hidden rounded-sm border border-panel-border bg-panel"
+              className="soc-panel overflow-hidden rounded-sm border border-panel-border"
               aria-labelledby="telemetry-heading"
             >
               <div className="border-b border-panel-border px-4 py-4 sm:px-5">
@@ -596,7 +653,7 @@ function Dashboard() {
           </div>
 
           <aside
-            className="overflow-hidden rounded-sm border border-panel-border bg-panel"
+            className="soc-panel overflow-hidden rounded-sm border border-panel-border"
             aria-labelledby="alerts-heading"
           >
             <div className="flex items-start justify-between gap-3 border-b border-panel-border px-4 py-4">
@@ -758,7 +815,7 @@ function MetricCard({
   }[tone];
 
   return (
-    <article className="min-w-0 rounded-sm border border-panel-border bg-panel px-4 py-4">
+    <article className="soc-panel min-w-0 rounded-sm border border-panel-border px-4 py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{title}</p>
@@ -832,8 +889,16 @@ function AlertRow({ alert, onAdvance }: { alert: SecurityAlert; onAdvance: () =>
       : alert.status === "acknowledged"
         ? "text-warning"
         : "text-critical";
+  const threatSurface =
+    alert.status === "resolved"
+      ? ""
+      : alert.severity === "critical"
+        ? "alert-row-critical"
+        : alert.severity === "high"
+          ? "alert-row-high"
+          : "";
   return (
-    <article className="px-4 py-4">
+    <article className={`px-4 py-4 ${threatSurface}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
