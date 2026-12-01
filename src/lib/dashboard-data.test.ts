@@ -1,6 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import { parseIncomingPayload } from "./dashboard-data";
+import { parseIncomingPayload, toTrendPoint } from "./dashboard-data";
+
+describe("toTrendPoint", () => {
+  it("puts critical rogue readings and a matching anomaly spike on the chart", () => {
+    expect(
+      toTrendPoint({
+        timestamp: "14:32:17",
+        temperatureC: 98.7,
+        pressurePsi: 179.4,
+        severity: "critical",
+      }),
+    ).toEqual({
+      time: "14:32:17",
+      temperature: 98.7,
+      pressure: 179.4,
+      anomaly: 100,
+    });
+  });
+});
 
 describe("parseIncomingPayload", () => {
   it("normalizes a telemetry envelope using the factory metric field names", () => {

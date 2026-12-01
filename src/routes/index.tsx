@@ -40,6 +40,7 @@ import {
   initialAlerts,
   initialTelemetry,
   initialTrend,
+  toTrendPoint,
   type AlertSeverity,
   type SecurityAlert,
   type TelemetryRecord,
@@ -127,16 +128,7 @@ function Dashboard() {
       };
 
       setTelemetry((current) => [event, ...current].slice(0, 8));
-      setTrend((current) => [
-        ...current.slice(1),
-        {
-          time: time.slice(0, 5),
-          temperature: temperatureC,
-          pressure: pressurePsi,
-          anomaly:
-            severity === "medium" ? 34 : severity === "low" ? 19 : 10 + (eventNumber % 5) * 2,
-        },
-      ]);
+      setTrend((current) => [...current.slice(1), toTrendPoint(event, eventNumber)]);
     }, 4200);
 
     return () => window.clearInterval(intervalId);
@@ -226,6 +218,7 @@ function Dashboard() {
     };
 
     setTelemetry((current) => [event, ...current].slice(0, 8));
+    setTrend((current) => [...current.slice(1), toTrendPoint(event)]);
     setAlerts((current) => [alert, ...current]);
     setBlockedSources((current) => current + 1);
     setFilter("all");

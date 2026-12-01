@@ -14,6 +14,34 @@ export type TelemetryRecord = {
   severity: TelemetrySeverity;
 };
 
+export type TrendPoint = {
+  time: string;
+  temperature: number;
+  pressure: number;
+  anomaly: number;
+};
+
+export function toTrendPoint(
+  event: Pick<TelemetryRecord, "timestamp" | "temperatureC" | "pressurePsi" | "severity">,
+  sequence = 0,
+): TrendPoint {
+  const anomaly =
+    event.severity === "critical"
+      ? 100
+      : event.severity === "medium"
+        ? 34
+        : event.severity === "low"
+          ? 19
+          : 10 + (sequence % 5) * 2;
+
+  return {
+    time: event.timestamp,
+    temperature: event.temperatureC,
+    pressure: event.pressurePsi,
+    anomaly,
+  };
+}
+
 export type SecurityAlert = {
   id: string;
   timestamp: string;
