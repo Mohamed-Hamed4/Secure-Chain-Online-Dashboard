@@ -392,7 +392,9 @@ function Dashboard() {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-sm border border-positive/25 bg-positive/10 px-2 py-1 font-mono text-[10px] uppercase text-positive ${streamMode === "simulated" ? "status-pulse-positive" : ""}`}
                 >
-                  <span className={`size-1.5 rounded-full bg-positive ${streamMode === "simulated" ? "status-beacon" : ""}`} />{" "}
+                  <span
+                    className={`size-1.5 rounded-full bg-positive ${streamMode === "simulated" ? "status-beacon" : ""}`}
+                  />{" "}
                   {streamMode === "simulated" ? "Updating" : "Snapshot"}
                 </span>
               </div>
