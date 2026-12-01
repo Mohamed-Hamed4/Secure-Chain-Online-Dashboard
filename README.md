@@ -1,24 +1,21 @@
-# Secure Chain
+# Securechain AI
 
-Implement exactly the screenshot and nothing else
+An industrial IoT and supply chain security simulation and monitoring platform built as a multi-team graduation project. The project models factory and supply chain telemetry alongside rogue/malicious traffic streams, routes traffic through a GNS3 network and SOC detection layer, automates alert workflows with **n8n**, and visualizes live telemetry and security alerts in a web dashboard.
 
-This project was built with [Lovable](https://lovable.dev).
+---
 
-## Build with Lovable
+## Architecture Overview
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/3e759a9b-3b12-4169-a0a6-2ef54dd0c5d3).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+```text
+[ Python Traffic Simulator ]
+         │
+         ▼  (HTTP POST / JSON telemetry)
+[ GNS3 Network & SOC Layer ]
+         ├── Routing, Subnets & Firewall / ACLs (Network Team)
+         └── SIEM / Detection Rules & Webhooks (SOC Team)
+         │
+         ▼  (Alerts & Telemetry)
+[ n8n Automation & Cloud/Backend APIs (AWS / MERN) ]
+         │
+         ▼
+[ Web SOC Dashboard ]
